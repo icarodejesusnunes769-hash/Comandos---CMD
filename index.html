@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>22 Comandos Essenciais do CMD</title>
+<style>
+:root{--bg:#090d12;--panel:#101720;--panel2:#151f29;--text:#e8f0f7;--muted:#8fa2b5;--accent:#39ff88;--border:#22313f;--shadow:0 18px 50px #0008}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 20% 0%,#12301f 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+header{padding:70px 20px 45px;text-align:center;border-bottom:1px solid var(--border)}
+.terminal{display:inline-block;color:var(--accent);font:14px monospace;margin-bottom:14px}.terminal:before{content:"C:\\Users\\Estudante> "}
+h1{font-size:clamp(32px,6vw,62px);margin:0 0 12px;letter-spacing:-2px} header p{color:var(--muted);max-width:650px;margin:auto;font-size:17px}
+main{max-width:1150px;margin:auto;padding:30px 20px 70px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:25px}
+input,button{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:12px 15px;border-radius:10px;font:inherit}
+input{flex:1;min-width:220px}button{cursor:pointer;transition:.2s}button:hover{border-color:var(--accent);transform:translateY(-1px)}
+button.active{background:var(--accent);color:#06100a;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.card{background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow);transition:.25s}
+.card:hover{transform:translateY(-5px);border-color:#39ff8866}
+.num{color:var(--accent);font:12px monospace}.cmd{font:700 19px monospace;margin:7px 0 10px}.desc{color:#b7c5d2;line-height:1.5;font-size:14px;min-height:63px}
+.example{margin-top:15px;background:#070b0f;border:1px solid #1b2833;border-radius:9px;padding:11px;font:13px monospace;color:#bdeccc;overflow:auto}
+.copy{margin-top:10px;width:100%;font-size:13px}
+footer{border-top:1px solid var(--border);padding:35px 20px;text-align:center;color:var(--muted)}
+.hidden{display:none}
+.light{--bg:#eef2f5;--panel:#fff;--panel2:#f5f7f9;--text:#17212b;--muted:#5e6d7a;--border:#d5dde5;--shadow:0 10px 30px #0001}.light .example{background:#edf2f5;color:#173a24}
+</style>
+</head>
+<body>
+<header>
+<div class="terminal">system_ready.exe</div>
+<h1>22 Comandos Essenciais do CMD</h1>
+<p>Um guia rápido e interativo para estudar, consultar e entender os principais comandos do Windows.</p>
+</header>
+<main>
+<div class="toolbar">
+<input id="search" placeholder="🔎 Pesquisar comando...">
+<button class="filter active" data-cat="todos">Todos</button>
+<button class="filter" data-cat="sistema">🖥️ Sistema</button>
+<button class="filter" data-cat="rede">🌐 Rede</button>
+<button class="filter" data-cat="arquivos">📁 Arquivos</button>
+<button id="theme">☀️ Tema</button>
+</div>
+<section class="grid" id="grid"></section>
+</main>
+<footer>Feito para estudo e consulta • Windows CMD</footer>
+<script>
+const data=[
+["hostname","sistema","Exibe o nome do computador na rede.","hostname"],
+["whoami","sistema","Mostra o usuário atualmente conectado ao sistema.","whoami"],
+["ver","sistema","Exibe a versão do Windows instalada.","ver"],
+["systeminfo","sistema","Mostra informações detalhadas sobre o sistema.","systeminfo"],
+["date","sistema","Exibe ou permite alterar a data do sistema.","date"],
+["time","sistema","Exibe ou permite alterar o horário do sistema.","time"],
+["cls","util","Limpa o conteúdo exibido na tela do CMD.","cls"],
+["help","util","Exibe informações de ajuda sobre os comandos disponíveis.","help ping"],
+["ipconfig","rede","Mostra informações básicas da configuração de rede.","ipconfig"],
+["ipconfig /all","rede","Exibe informações completas dos adaptadores de rede.","ipconfig /all"],
+["ipconfig /flushdns","rede","Limpa o cache de DNS do computador.","ipconfig /flushdns"],
+["ipconfig /renew","rede","Solicita ao DHCP uma nova configuração de IP.","ipconfig /renew"],
+["ping","rede","Testa a comunicação e o tempo de resposta de um destino.","ping google.com"],
+["tracert","rede","Mostra o caminho percorrido pelos pacotes até um destino.","tracert google.com"],
+["nslookup","rede","Consulta informações de DNS de um domínio.","nslookup google.com"],
+["arp -a","rede","Exibe a tabela ARP com associações entre IP e MAC.","arp -a"],
+["netstat","rede","Exibe conexões de rede e portas utilizadas.","netstat -ano"],
+["route print","rede","Mostra a tabela de roteamento do computador.","route print"],
+["getmac","rede","Exibe os endereços MAC dos dispositivos de rede.","getmac"],
+["dir","arquivos","Lista arquivos e pastas do diretório atual.","dir"],
+["cd","arquivos","Permite navegar entre diretórios pelo CMD.","cd Documentos"],
+["tree","arquivos","Exibe a estrutura de pastas em formato de árvore.","tree"]
+];
+let active="todos";
+const grid=document.querySelector("#grid");
+function render(){
+ const q=document.querySelector("#search").value.toLowerCase();
+ grid.innerHTML="";
+ data.forEach((x,i)=>{
+  const [cmd,cat,desc,ex]=x;
+  if((active!=="todos"&&cat!==active)||!cmd.toLowerCase().includes(q))return;
+  const card=document.createElement("article"); card.className="card";
+  card.innerHTML=`<div class="num">#${String(i+1).padStart(2,"0")}</div><div class="cmd">${cmd}</div><div class="desc">${desc}</div><div class="example">$ ${ex}</div><button class="copy">📋 Copiar comando</button>`;
+  card.querySelector(".copy").onclick=async()=>{await navigator.clipboard.writeText(cmd);card.querySelector(".copy").textContent="✓ Copiado!";setTimeout(()=>card.querySelector(".copy").textContent="📋 Copiar comando",1200)};
+  grid.appendChild(card);
+ });
+}
+document.querySelector("#search").oninput=render;
+document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");active=b.dataset.cat;render()});
+document.querySelector("#theme").onclick=()=>document.body.classList.toggle("light");
+render();
+</script>
+</body>
+</html>
